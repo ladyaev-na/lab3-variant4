@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Результат смешения{% endblock %}
+
+{% block content %}
+<h2>Результат смешения (α = {{ alpha }})</h2>
+
+<fieldset class="result-fieldset">
+    <legend>Смешанное изображение</legend>
+    <div class="image-container">
+        <img src="{{ mixed_image }}" alt="Смешанное изображение" class="result-image">
+    </div>
+</fieldset>
+
+<fieldset class="result-fieldset">
+    <legend>Гистограммы распределения цветов</legend>
+    <div class="histograms-grid">
+        <div class="histogram-item">
+            <h3>Исходное изображение 1</h3>
+            <img src="{{ hist1 }}" alt="Гистограмма изображения 1">
+        </div>
+        <div class="histogram-item">
+            <h3>Исходное изображение 2</h3>
+            <img src="{{ hist2 }}" alt="Гистограмма изображения 2">
+        </div>
+        <div class="histogram-item">
+            <h3>Смешанное изображение</h3>
+            <img src="{{ hist_mixed }}" alt="Гистограмма смешанного изображения">
+        </div>
+    </div>
+</fieldset>
+
+<div class="actions">
+    <a href="{{ url_for('index') }}" class="btn">Смешать ещё</a>
+</div>
+{% endblock %}
