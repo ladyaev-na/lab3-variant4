@@ -1,0 +1,37 @@
+# Имя workflow, отображается в интерфейсе GitHub
+name: CI
+
+# Запускать при каждом push в ветки main/master
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    # Запускаем на свежем Ubuntu
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Скачиваем код репозитория
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # 2. Устанавливаем Python 3.11
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      # 3. Устанавливаем зависимости из requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 4. Делаем st.sh исполняемым и запускаем тесты
+      - name: Run tests
+        run: |
+          chmod +x st.sh
+          ./st.sh
