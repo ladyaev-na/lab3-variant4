@@ -19,3 +19,26 @@
 - Unit | tests/test_mixer.py | 4 теста | Математику смешения изображений и построение гистограмм
 - Маршруты | tests/test_routes.py | 4 теста | HTTP-обработку, валидацию форм, обработку ошибок
 - Интеграция | client.py | 1 тест | Работу всей связки: gunicorn → Flask → шаблоны
+
+
+## 🏗 Архитектура приложения
+
+```mermaid
+graph TD
+    A[Браузер пользователя] -->|HTTP GET/POST| B[Render PaaS]
+    B -->|Procfile| C[Gunicorn WSGI-сервер]
+    C -->|WSGI| D[Flask some_app.py]
+    D -->|render_template| E[templates/*.html]
+    D -->|вызывает| F[mixer.py]
+    F -->|Pillow + NumPy| G[Смешивание пикселей]
+    F -->|Matplotlib| H[Гистограммы R/G/B]
+    D -->|сохраняет| I[static/uploads/]
+    E -->|url_for| I
+    I -->|отдаёт| A
+
+    J[git push] --> K[GitHub Actions CI]
+    K --> L[st.sh]
+    L --> M[client.py + pytest]
+    M -->|код 0| N[Зелёная сборка]
+    M -->|код 1| O[Красная сборка]
+```
