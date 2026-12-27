@@ -25,15 +25,18 @@ def test_index_get(client):
     """GET / возвращает 200 и форму."""
     response = client.get('/')
     assert response.status_code == 200
-    assert b'Смешивание' in response.data
+    # Декодируем тело ответа в строку, чтобы можно было искать кириллицу
+    html = response.get_data(as_text=True)
+    assert 'Смешивание' in html
 
 
 def test_index_post_empty(client):
     """POST / без файлов -> форма с ошибками валидации."""
     response = client.post('/', data={'alpha': '0.5'})
     assert response.status_code == 200
+    html = response.get_data(as_text=True)
     # WTForms по умолчанию пишет "This field is required."
-    assert b'required' in response.data.lower()
+    assert 'required' in html.lower()
 
 
 def test_index_post_invalid_alpha(client):
@@ -46,12 +49,13 @@ def test_index_post_invalid_alpha(client):
     }
     response = client.post('/', data=data, content_type='multipart/form-data')
     assert response.status_code == 200
+    html = response.get_data(as_text=True)
     # Сообщение NumberRange содержит "0" и "1"
-    assert b'0' in response.data and b'1' in response.data
+    assert '0' in html and '1' in html
 
 
 def test_index_post_not_image(client):
-    """POST / с файлом .txt -> ошибка "Только изображения!"."""
+    """POST / с файлом .txt -> форма возвращается (не результат)."""
     from io import BytesIO
     data = {
         'image1': (BytesIO(b'hello'), 'a.txt'),
@@ -60,5 +64,6 @@ def test_index_post_not_image(client):
     }
     response = client.post('/', data=data, content_type='multipart/form-data')
     assert response.status_code == 200
+    html = response.get_data(as_text=True)
     # Проверяем, что форма вернулась (не редирект на результат)
-    assert b'form' in response.data.lower()
+    assert '<form' in html.lower()
