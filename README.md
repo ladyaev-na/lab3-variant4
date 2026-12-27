@@ -14,3 +14,8 @@
 - Pillow, Matplotlib, NumPy
 - GitHub Actions (CI)
 - Render (CD)
+
+
+Unit | tests/test_mixer.py | 4 теста | Математику смешения изображений и построение гистограмм
+Маршруты | tests/test_routes.py | 4 теста | HTTP-обработку, валидацию форм, обработку ошибок
+Интеграция | client.py | 1 тест | Работу всей связки: gunicorn → Flask → шаблоны
