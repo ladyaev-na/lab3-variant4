@@ -1,19 +1,24 @@
 #!/bin/bash
-# Запускаем сервер в фоновом режиме (&)
+# Запускаем сервер в фоновом режиме
 gunicorn --bind 127.0.0.1:5000 some_app:app &
 APP_PID=$!
 
-# Ждем, пока сервер поднимется
 sleep 5
 
-echo "Запуск тестов..."
-# Запускаем тест и запоминаем его результат (0 - успех, 1 - ошибка)
+echo "=== Запуск интеграционного теста ==="
 python3 client.py
 TEST_RESULT=$?
+
+echo "=== Запуск pytest ==="
+python3 -m pytest tests/ -v
+PYTEST_RESULT=$?
 
 # Останавливаем сервер
 kill -TERM $APP_PID
 echo "Сервер остановлен."
 
-# Возвращаем код результата тестов в систему
-exit $TEST_RESULT
+# Если хоть один тест упал — возвращаем ошибку
+if [ $TEST_RESULT -ne 0 ] || [ $PYTEST_RESULT -ne 0 ]; then
+    exit 1
+fi
+exit 0
